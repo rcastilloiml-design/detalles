@@ -6,6 +6,10 @@
   <title>Mil y un Detalles | Artesanía Boutique &amp; Decoración Exclusiva</title>
   <meta name="description" content="Mil y un Detalles: decoración artesanal de autor y detalles exclusivos hechos a mano. Descubre nuestra Colección Navidad 2026 con envíos a Lima y provincias." />
 
+  <!-- Ícono oficial de pestaña y acceso directo en celular -->
+  <link rel="icon" type="image/jpeg" href="img/logo.jpg" />
+  <link rel="apple-touch-icon" href="img/logo.jpg" />
+
   <!-- Vista previa al compartir por WhatsApp y redes -->
   <meta property="og:title" content="Mil y un Detalles — Colección Navidad Exclusiva 2026" />
   <meta property="og:description" content="Adornos de puerta artesanales de lujo y detalles hechos a mano. Explora nuestro bouquet interactivo y reserva en línea." />
@@ -17,9 +21,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
+  <!-- Evita parpadeo de la intro si ya se mostró en esta sesión -->
+  <script>
+    try {
+      if (sessionStorage.getItem("myd_intro_seen") === "1") {
+        document.documentElement.classList.add("intro-seen");
+      }
+    } catch (e) {}
+  </script>
+
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- =========================================================
+       CORTINILLA DE BIENVENIDA CINEMATOGRÁFICA (Propuesta A)
+  ========================================================== -->
+  <div class="intro-reveal" id="introReveal" role="dialog" aria-label="Presentación animada Mil y un Detalles">
+    <div class="intro-stage">
+      <video class="intro-video" id="introVideo" autoplay muted playsinline preload="auto" poster="img/logo.jpg">
+        <source src="media/logo-animado.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <button type="button" class="intro-skip" id="introSkipBtn" aria-label="Saltar animación de bienvenida">
+      Saltar intro →
+    </button>
+  </div>
+
   <!-- Partículas doradas suaves -->
   <canvas id="goldDust" aria-hidden="true"></canvas>
 
@@ -27,15 +54,17 @@
   <header class="sticky-nav" id="stickyNav">
     <div class="container nav-inner">
       <a href="#inicio" class="brand-mini">
-        <span class="brand-star">✦</span>
+        <span class="logo-seal logo-seal-nav">
+          <img src="img/logo.jpg" alt="Logo Mil y un Detalles" />
+        </span>
         <span>Mil y un <strong>Detalles</strong></span>
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
         <a href="#inicio">Bouquet</a>
+        <a href="#quienes-somos">Nosotros</a>
         <a href="#catalogo">Catálogo</a>
-        <a href="#quienes-somos">Quiénes Somos</a>
-        <a href="#consultas">Pedidos</a>
+        <a href="#consultas">Hacer Pedido</a>
         <a href="#contacto">Contacto</a>
       </nav>
 
@@ -53,7 +82,7 @@
          1. PANTALLA PRINCIPAL: BOUQUET INTERACTIVO DE MARCA
     ========================================================== -->
     <section class="bouquet-hero" id="inicio" aria-label="Presentación principal Mil y un Detalles">
-      <!-- Video ambiental de Google Flow (si no existe aún, muestra el fondo de lujo CSS/poster) -->
+      <!-- Video ambiental de Google Flow -->
       <div class="hero-backdrop" aria-hidden="true">
         <video class="hero-video" autoplay muted loop playsinline poster="img/portada-og.jpg">
           <source src="media/bouquet-bg.mp4" type="video/mp4" />
@@ -89,31 +118,33 @@
           <div class="bouquet-ring ring-outer" aria-hidden="true"></div>
           <div class="bouquet-ring ring-inner" aria-hidden="true"></div>
 
-          <!-- PÉTALOS SUPERIORES: PRODUCTOS DESTACADOS (Se renderizan dinámicamente desde JS/Supabase) -->
+          <!-- PÉTALOS SUPERIORES: PRODUCTOS DESTACADOS -->
           <div class="bouquet-petals-stage" id="bouquetStage" aria-label="Productos destacados en abanico floral">
-            <!-- JS inyecta aquí los pétalos de producto (MOD-01, MOD-02, MOD-03 y los que agregues) -->
+            <!-- JS inyecta aquí los pétalos de producto -->
           </div>
 
-          <!-- CORAZÓN DEL BOUQUET: MEDALLÓN CENTRAL DE MARCA -->
+          <!-- CORAZÓN DEL BOUQUET: MEDALLÓN CENTRAL CON SELLO DEL LOGO -->
           <div class="bouquet-core">
-            <span class="core-ornament">✦</span>
+            <div class="logo-seal logo-seal-core">
+              <img src="img/logo.jpg" alt="Emblema Mil y un Detalles" />
+            </div>
             <h1 class="brand-title">Mil y un <em>Detalles</em></h1>
             <p class="brand-motto">Artesanía de autor que transforma cada espacio en memoria</p>
-            <!-- Selector rápido del pétalo activo (ideal para móvil y PC) -->
+            <!-- Selector rápido del pétalo activo -->
             <div class="bouquet-dots" id="bouquetDots" role="tablist" aria-label="Elegir diseño destacado"></div>
           </div>
 
-          <!-- PÉTALOS DE NAVEGACIÓN ORGÁNICA (Hojas laterales/inferiores del bouquet) -->
+          <!-- PÉTALOS DE NAVEGACIÓN ORGÁNICA (Alineados al centro: Nosotros → Catálogo → Hacer Pedido → Contacto) -->
           <nav class="bouquet-nav-petals" aria-label="Accesos principales del bouquet">
-            <a href="#catalogo" class="nav-petal petal-pos-1">
+            <a href="#quienes-somos" class="nav-petal petal-pos-1">
               <span class="petal-num">01</span>
-              <span class="petal-label">Catálogo</span>
-              <span class="petal-sub">Colecciones</span>
-            </a>
-            <a href="#quienes-somos" class="nav-petal petal-pos-2">
-              <span class="petal-num">02</span>
               <span class="petal-label">Nosotros</span>
               <span class="petal-sub">Esencia</span>
+            </a>
+            <a href="#catalogo" class="nav-petal petal-pos-2">
+              <span class="petal-num">02</span>
+              <span class="petal-label">Catálogo</span>
+              <span class="petal-sub">Colecciones</span>
             </a>
             <a href="#consultas" class="nav-petal petal-pos-3 is-highlight">
               <span class="petal-num">03</span>
@@ -148,14 +179,13 @@
           </p>
         </div>
 
-        <!-- Filtros dinámicos de categoría (crecen solos al agregar nuevas campañas) -->
+        <!-- Filtros dinámicos de categoría -->
         <div class="category-filters" id="categoryFilters" role="tablist" aria-label="Filtrar catálogo por campaña">
           <button class="filter-chip is-active" data-category="Todos" role="tab" aria-selected="true">Todos</button>
         </div>
 
         <!-- Grilla de productos -->
         <div class="catalog-grid" id="catalogGrid">
-          <!-- Renderizado dinámico desde app.js / Supabase -->
           <div class="catalog-loading">Cargando colección artesanal...</div>
         </div>
       </div>
@@ -290,7 +320,7 @@
             </a>
           </div>
 
-          <!-- FORMULARIO CON TODOS LOS CAMPOS (Sincronizado con tabla consultas en Supabase) -->
+          <!-- FORMULARIO CON TODOS LOS CAMPOS -->
           <form class="inquiry-form" id="inquiryForm" novalidate>
             <div class="form-row">
               <div class="form-group">
@@ -319,7 +349,6 @@
                 <label for="codigo_producto">Modelo de Interés *</label>
                 <select id="codigo_producto" name="codigo_producto" required>
                   <option value="">Selecciona un modelo...</option>
-                  <!-- JS completa dinámicamente los productos activos -->
                   <option value="Pedido Personalizado">Pedido personalizado / Varios modelos</option>
                 </select>
               </div>
@@ -390,11 +419,14 @@
     </section>
   </main>
 
-  <!-- PIE DE PÁGINA CON ACCESO DISCRETO AL PANEL ADMIN -->
+  <!-- PIE DE PÁGINA CON SELLO DE MARCA Y ACCESO ADMIN -->
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <strong>Mil y un Detalles</strong> · Artesanía Boutique Exclusiva
+        <span class="logo-seal logo-seal-footer">
+          <img src="img/logo.jpg" alt="Mil y un Detalles" />
+        </span>
+        <span><strong>Mil y un Detalles</strong> · Artesanía Boutique Exclusiva</span>
       </div>
       <div class="footer-meta">
         <span>© 2026 Mil y un Detalles. Todos los derechos reservados.</span>
@@ -406,7 +438,7 @@
     </div>
   </footer>
 
-  <!-- BOTÓN FLOTANTE DE WHATSAPP CON ÍCONO ESTÁNDAR -->
+  <!-- BOTÓN FLOTANTE DE WHATSAPP -->
   <a href="https://wa.me/51956778238?text=Hola%20Ver%C3%B3nica%2C%20vengo%20de%20la%20p%C3%A1gina%20web%20de%20Mil%20y%20un%20Detalles%20y%20deseo%20informaci%C3%B3n." target="_blank" rel="noopener" class="whatsapp-float" aria-label="Chatear por WhatsApp">
     <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12.03 2a10 10 0 0 0-8.65 15.01L2 22l5.15-1.35A10 10 0 1 0 12.03 2zm5.82 14.12c-.25.7-1.45 1.34-2 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .39.01.56.01.18.01.42-.07.66.5.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.34.08.13.08.73-.17 1.43z"/></svg>
     <span>WhatsApp</span>
@@ -425,9 +457,14 @@
   <div class="admin-modal" id="adminModal" aria-hidden="true" role="dialog" aria-label="Panel privado de administración">
     <div class="admin-shell">
       <div class="admin-header">
-        <div>
-          <span class="eyebrow">Acceso Privado</span>
-          <h2>Panel Mil y un Detalles</h2>
+        <div class="admin-brand-head">
+          <span class="logo-seal logo-seal-admin">
+            <img src="img/logo.jpg" alt="Mil y un Detalles" />
+          </span>
+          <div>
+            <span class="eyebrow">Acceso Privado</span>
+            <h2>Panel Mil y un Detalles</h2>
+          </div>
         </div>
         <div class="admin-header-actions">
           <button class="btn-ghost hidden" id="adminLogoutBtn">Cerrar sesión</button>
@@ -452,7 +489,7 @@
         </form>
       </div>
 
-      <!-- VISTA 2: DASHBOARD PRIVADO (Consultas + Gestión de Productos) -->
+      <!-- VISTA 2: DASHBOARD PRIVADO -->
       <div class="admin-dashboard hidden" id="adminDashboard">
         <div class="admin-tabs" role="tablist">
           <button class="admin-tab is-active" data-tab="consultas" role="tab">Consultas y Pedidos (<span id="countConsultas">0</span>)</button>
@@ -472,9 +509,7 @@
             </select>
             <button class="btn-ghost" id="refreshConsultasBtn">↻ Actualizar lista</button>
           </div>
-          <div class="admin-list" id="adminConsultasList">
-            <!-- Renderizado por admin.js -->
-          </div>
+          <div class="admin-list" id="adminConsultasList"></div>
         </div>
 
         <!-- PESTAÑA B: AGREGAR Y GESTIONAR PRODUCTOS -->
@@ -546,9 +581,7 @@
 
           <hr class="admin-divider" />
           <h3>Productos Publicados</h3>
-          <div class="admin-list" id="adminProductsList">
-            <!-- Renderizado por admin.js -->
-          </div>
+          <div class="admin-list" id="adminProductsList"></div>
         </div>
       </div>
     </div>

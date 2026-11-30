@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MIL Y UN DETALLES — LÓGICA PRINCIPAL PÚBLICA (js/app.js)
+   MIL Y UN DETALLES — LÓGICA PRINCIPAL PÚBLICA + INTRO (js/app.js)
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -21,6 +21,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Referencias del DOM
+  const introReveal = document.getElementById("introReveal");
+  const introVideo = document.getElementById("introVideo");
+  const introSkipBtn = document.getElementById("introSkipBtn");
+
   const stickyNav = document.getElementById("stickyNav");
   const menuToggle = document.getElementById("menuToggle");
   const navLinks = document.getElementById("navLinks");
@@ -38,6 +42,87 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightboxImg = document.getElementById("lightboxImg");
   const lightboxCaption = document.getElementById("lightboxCaption");
   const lightboxClose = document.getElementById("lightboxClose");
+
+  /* ------------------------------------------------------------------------
+     0. CORTINILLA DE BIENVENIDA CINEMATOGRÁFICA (PROPUESTA A)
+  ------------------------------------------------------------------------ */
+  function initIntroReveal() {
+    if (!introReveal) return;
+
+    const alreadySeen = document.documentElement.classList.contains("intro-seen");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isDirectAdmin = window.location.hash === "#admin";
+
+    if (alreadySeen || reducedMotion || isDirectAdmin) {
+      introReveal.classList.add("is-gone");
+      return;
+    }
+
+    let closed = false;
+    let fallbackTimer = null;
+
+    document.body.style.overflow = "hidden";
+
+    function closeIntro() {
+      if (closed) return;
+      closed = true;
+
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+
+      try {
+        sessionStorage.setItem("myd_intro_seen", "1");
+      } catch (e) {}
+
+      document.documentElement.classList.add("intro-seen");
+      introReveal.classList.add("is-exiting");
+
+      const adminOpen = document.getElementById("adminModal")?.classList.contains("is-open");
+      if (!adminOpen) {
+        document.body.style.overflow = "";
+      }
+
+      setTimeout(() => {
+        introReveal.classList.add("is-gone");
+        if (introVideo) {
+          introVideo.pause();
+        }
+      }, 850);
+    }
+
+    // Botón "Saltar intro" y cierre con tecla Escape
+    introSkipBtn?.addEventListener("click", closeIntro);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !closed) closeIntro();
+    });
+
+    // Seguro máximo de 4.8 s para el video de 4 s (evita bloqueos si falla autoplay)
+    fallbackTimer = setTimeout(closeIntro, 4800);
+
+    if (introVideo) {
+      introVideo.muted = true;
+
+      // Cierra suavemente apenas termina el video
+      introVideo.addEventListener("ended", closeIntro, { once: true });
+
+      // Si el archivo aún no existe o no carga, muestra el logo estático 2 s y cierra
+      introVideo.addEventListener(
+        "error",
+        () => {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = setTimeout(closeIntro, 2000);
+        },
+        { once: true }
+      );
+
+      const playPromise = introVideo.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = setTimeout(closeIntro, 2200);
+        });
+      }
+    }
+  }
 
   /* ------------------------------------------------------------------------
      1. PARTÍCULAS DORADAS AMBIENTALES (CANVAS LIGERO)
@@ -222,7 +307,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (idx !== state.activeBouquetIndex) {
           setBouquetActive(idx);
         } else {
-          // Si ya está al frente, lleva suavemente a esa tarjeta del catálogo
           const code = petal.dataset.code;
           scrollToProductCard(code);
         }
@@ -413,7 +497,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function bindCatalogCardEvents() {
-    // Cambiar entre vista Detalle y En Puerta
     catalogGrid.querySelectorAll(".product-card").forEach((card) => {
       const img = card.querySelector(".product-img");
       const title = card.querySelector("h3")?.textContent || "";
@@ -431,12 +514,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
 
-      // Ampliar foto en Lightbox
       card.querySelector(".zoom-btn")?.addEventListener("click", () => {
         openLightbox(img.src, `${code} — ${title}`);
       });
 
-      // Reservar: pre-selecciona el producto en el formulario y baja suavemente
       card.querySelector(".js-reserve-btn")?.addEventListener("click", (e) => {
         const value = e.currentTarget.dataset.code;
         if (productSelect) {
@@ -487,6 +568,11 @@ document.addEventListener("DOMContentLoaded", () => {
   lightbox?.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lightbox?.classList.contains("is-open")) {
+      closeLightbox();
+    }
+  });
 
   /* ------------------------------------------------------------------------
      7. FORMULARIO DE CONSULTAS Y PEDIDOS → SUPABASE
@@ -535,7 +621,6 @@ document.addEventListener("DOMContentLoaded", () => {
           "is-success"
         );
       } else {
-        // Modo previo a conectar Supabase: ofrece respaldo inmediato por WhatsApp
         const waMsg = `Hola ${BRAND.contactName}, registro mi pedido desde ${BRAND.name}:\n• Nombre: ${payload.nombre_cliente}\n• Celular: ${payload.telefono}\n• Ciudad: ${payload.ciudad}\n• Producto: ${payload.codigo_producto} (Cant: ${payload.cantidad})\n• Mensaje: ${payload.mensaje || "Sin adicionales"}`;
         window.open(buildWhatsAppUrl(waMsg), "_blank", "noopener");
         setFeedback(
@@ -558,6 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Inicialización general
+  initIntroReveal();
   initGoldDust();
   initNavigation();
   initBouquetSwipe();
